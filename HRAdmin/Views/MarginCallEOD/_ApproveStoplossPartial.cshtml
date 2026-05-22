@@ -1,0 +1,246 @@
+﻿@model MarginCallViewModel
+
+@using (Html.BeginForm("ApproveStoploss", "MarginCallEOD", FormMethod.Post, new { id = "approveStoplossForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.PortfolioID)
+
+    <div class="modal-header">
+        <h5 class="modal-title">Approve Stoploss</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+            <span>&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group">
+            <label asp-for="PortfolioID" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="PortfolioID" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="Percentages" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="Percentages" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="MarginCallAmount" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="MarginCallAmount" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="Collateral" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="Collateral" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="Collateral_Ccy" class="control-label"></label>
+            <div class="col-md-10">
+                <input type="text" asp-for="Collateral_Ccy" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="VM" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="VM" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="VM_Ccy" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="VM_Ccy" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="IM" class="control-label"></label>
+            <div class="col-md-10 d-flex gap-1">
+                <input asp-for="IM" class="form-control" disabled />
+                <button type="button" style="width:150px" class="btn btn-info btn-IMdetail" data-id=@Model.PortfolioID>IM Details</button>
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="IM_Ccy" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="IM_Ccy" class="form-control" disabled />
+            </div>
+        </div>
+        <div class="form-group mt-3">
+            <label asp-for="Remarks" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="Remarks" class="form-control" disabled />
+            </div>
+        </div>
+@*         <div class="form-group mt-3">
+            <label asp-for="InsertedDatetime" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="InsertedDatetime" class="form-control" disabled />
+            </div>
+        </div> *@
+
+        @*--------------------------------------------------------------- Email Group*@
+
+        <div class="form-group mt-3">
+            <label asp-for="EmailGroupSelections" class="control-label"></label>
+            <div class="col-md-10">
+                <select id="EmailGroupSelections" class="form-control">
+                    @foreach (var item in Model.EmailGroupSelections)
+                    {
+                        <option value="@item.Name">@item.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group mt-3">
+            <label asp-for="EmailTo" class="control-label"></label>
+            <div class="col-md-10">
+                <textarea asp-for="EmailTo" id="EmailStoplossTo" rows="4" class="form-control" required></textarea>
+            </div>
+        </div>
+
+        <div class="form-group mt-3">
+            <label asp-for="EmailCC" class="control-label"></label>
+            <div class="col-md-10">
+                <textarea asp-for="EmailCC" id="EmailStoplossCC" rows="4" class="form-control"></textarea>
+            </div>
+        </div>
+
+        @*--------------------------------------------------------------- Email Template*@
+
+        <div class="form-group mt-3 d-none">
+            @*hidden*@
+            <label asp-for="EmailTemplateTitle" class="control-label"></label>
+            <div class="col-md-10">
+                <select id="EmailTemplateList" class="form-control">
+                    @foreach (var item in Model.EmailTemplateList)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group mt-3">
+            <label asp-for="EmailTemplateSubject" class="control-label"></label>
+            <div class="col-md-10">
+                <input asp-for="EmailTemplateSubject" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group mt-3">
+            <label asp-for="EmailTemplateValue" class="control-label"></label>
+            <textarea id="EmailTemplateValue" name="EmailTemplateValue" rows="8" class="form-control"></textarea>
+        </div>
+
+        @*--------------------------------------------------------------- modal*@
+        <div class="modal fade" id="stoplossIMModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-success">Approve</button>
+    </div>
+}
+
+<script>
+    $(document).ready(function () {
+
+        var marginCallModel = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model));
+
+        /*-------------------------- IMdetail */
+        $(document).on("click", ".btn-IMdetail", function (e) {
+            e.preventDefault();
+            var entityId = $(this).data("id");
+            $.get("/MarginCallEOD/StoplossIMDetail", { id: entityId })
+                .done(function (data) {
+                    $("#stoplossIMModal .modal-content").html(data);
+                    $("#stoplossIMModal").modal("show");
+                })
+                .fail(function (jqXHR, textStatus, errorThrown) {
+                    console.error("Error fetching approval modal:", textStatus, errorThrown);
+                    if (jqXHR.status == 401) {
+                        alert("Login token expired");
+                        window.location.href = "/Login/Index";
+                    }
+                    else {
+                        alert("approve Stoploss failed: " + jqXHR.status);
+                    }
+                });
+        });
+
+        /*----------------------------- Email group */
+
+        const dicEmailTo = @Html.Raw(Json.Serialize(Model.EmailGroupSelections.ToDictionary(x => x.Name, x => x.EmailTo)));
+        const dicEmailCC = @Html.Raw(Json.Serialize(Model.EmailGroupSelections.ToDictionary(x => x.Name, x => x.EmailCC)));
+
+        $(document).on("change", "#EmailGroupSelections", function (e) {
+            const selectedText = this.options[this.selectedIndex].text;
+
+            $("#EmailStoplossTo").val(dicEmailTo[selectedText]);
+            $("#EmailStoplossCC").val(dicEmailCC[selectedText]);
+        });
+
+        /*----------------------------- Email notification */
+
+        function parseTemplate(template, model) {
+            return template.replace(/@@(\w+)/g, (_, key) => model[key] || `@@${key}`);
+        }
+
+        // Create a dictionary of text-to-value pairs
+        const templateMap = @Html.Raw(Json.Serialize(
+            Model.EmailTemplateList.ToDictionary(x => x.Text, x => x.Value)
+            ));
+
+        const dropdown = document.getElementById('EmailTemplateList');
+        const textbox = document.getElementById('EmailTemplateValue');
+        const textSubject = document.getElementById('EmailTemplateSubject');
+
+        // Set initial textbox value
+        textbox.value = templateMap[dropdown.options[dropdown.selectedIndex].text] || '';
+        textSubject.value = dropdown.options[dropdown.selectedIndex].text || '';
+
+        // Update on change
+        $(document).on("change", "#EmailTemplateList", function (e) {
+            const selectedText = this.options[this.selectedIndex].text;
+            textbox.value = templateMap[selectedText] || '';
+
+            const selectedSubject = this.options[this.selectedIndex].text;
+            textSubject.value = selectedSubject || '';
+
+            const template = textbox.value;
+            const model = {
+                PortfolioID: marginCallModel.PortfolioID,
+                ccy: marginCallModel.VM_Ccy,
+                Collateral: marginCallModel.Collateral,
+                Percentages: marginCallModel.Percentages,
+                MarginCallAmount: marginCallModel.MarginCallAmount == 0 ? "0.00" : marginCallModel.MarginCallAmount,
+                OrderDetail: marginCallModel.StoplossOrderDetail
+
+            };
+            const result = parseTemplate(template, model);
+            textbox.value = result;
+
+            const template2 = textSubject.value;
+            const result2 = parseTemplate(template2, model);
+            textSubject.value = result2;
+        });
+
+        $("#EmailGroupSelections").trigger("change");
+        $("#EmailTemplateList").trigger("change");
+    });
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+
+}
